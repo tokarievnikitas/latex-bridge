@@ -621,7 +621,7 @@ class LatexBridgeSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
-    containerEl.createEl("h2", { text: "LaTeX Bridge" });
+    new Setting(containerEl).setName("LaTeX Bridge").setHeading();
 
     new Setting(containerEl)
       .setName("Auto-convert pasted text")

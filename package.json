@@ -1,6 +1,6 @@
 {
   "name": "obsidian-latex-bridge",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "description": "Obsidian plugin for converting, creating, and editing LaTeX and readable pseudocode.",
   "main": "main.js",
   "scripts": {
