@@ -1,37 +1,37 @@
-body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-widget-menu,
-body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-widget-menu-group,
-body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-widget-menu-button,
-body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-widget-account-link,
-body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-widget-overflow-menu {
-  display: none !important;
+body.latex-bridge-hide-mathlive-chrome .workspace .obsidian-mathlive-widget-menu,
+body.latex-bridge-hide-mathlive-chrome .workspace .obsidian-mathlive-widget-menu-group,
+body.latex-bridge-hide-mathlive-chrome .workspace .obsidian-mathlive-widget-menu-button,
+body.latex-bridge-hide-mathlive-chrome .workspace .obsidian-mathlive-widget-account-link,
+body.latex-bridge-hide-mathlive-chrome .workspace .obsidian-mathlive-widget-overflow-menu {
+  display: none;
 }
 
-body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-codemirror-wrapper {
-  gap: 0 !important;
-  margin-block: 0.15rem !important;
+body.latex-bridge-hide-mathlive-chrome .workspace .obsidian-mathlive-codemirror-wrapper {
+  gap: 0;
+  margin-block: 0.15rem;
 }
 
-body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-codemirror-wrapper.inline {
-  margin: 0 0.1rem !important;
-  vertical-align: baseline !important;
+body.latex-bridge-hide-mathlive-chrome .workspace .obsidian-mathlive-codemirror-wrapper.inline {
+  margin: 0 0.1rem;
+  vertical-align: baseline;
 }
 
-body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-codemirror-wrapper math-field {
-  border: 0 !important;
-  background: transparent !important;
-  min-width: 0 !important;
-  box-shadow: none !important;
+body.latex-bridge-hide-mathlive-chrome .workspace .obsidian-mathlive-codemirror-wrapper .obsidian-mathlive-codemirror-math-field {
+  border: 0;
+  background: transparent;
+  min-width: 0;
+  box-shadow: none;
 }
 
-body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-codemirror-wrapper.inline math-field {
-  min-width: 0 !important;
-  max-width: none !important;
-  overflow: visible !important;
+body.latex-bridge-hide-mathlive-chrome .workspace .obsidian-mathlive-codemirror-wrapper.inline .obsidian-mathlive-codemirror-math-field {
+  min-width: 0;
+  max-width: none;
+  overflow: visible;
 }
 
-body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-codemirror-wrapper math-field::part(virtual-keyboard-toggle),
-body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-codemirror-wrapper math-field::part(menu-toggle) {
-  display: none !important;
+body.latex-bridge-hide-mathlive-chrome .workspace .obsidian-mathlive-codemirror-wrapper .obsidian-mathlive-codemirror-math-field::part(virtual-keyboard-toggle),
+body.latex-bridge-hide-mathlive-chrome .workspace .obsidian-mathlive-codemirror-wrapper .obsidian-mathlive-codemirror-math-field::part(menu-toggle) {
+  display: none;
 }
 
 body.latex-bridge-highlight-important-math {
@@ -41,19 +41,19 @@ body.latex-bridge-highlight-important-math {
   --latex-bridge-param-border: rgba(255, 209, 102, 0.34);
 }
 
-body.latex-bridge-highlight-important-math .obsidian-mathlive-codemirror-wrapper math-field,
-body.latex-bridge-highlight-important-math .markdown-rendered mjx-container,
-body.latex-bridge-highlight-important-math .markdown-source-view.mod-cm6 mjx-container {
-  color: var(--latex-bridge-formula-color) !important;
+body.latex-bridge-highlight-important-math .workspace .obsidian-mathlive-codemirror-wrapper .obsidian-mathlive-codemirror-math-field,
+body.latex-bridge-highlight-important-math .markdown-rendered .MathJax,
+body.latex-bridge-highlight-important-math .markdown-source-view.mod-cm6 .MathJax {
+  color: var(--latex-bridge-formula-color);
 }
 
-body.latex-bridge-highlight-important-math .obsidian-mathlive-codemirror-wrapper math-field::part(content),
-body.latex-bridge-highlight-important-math .obsidian-mathlive-codemirror-wrapper math-field::part(container) {
-  color: var(--latex-bridge-formula-color) !important;
+body.latex-bridge-highlight-important-math .workspace .obsidian-mathlive-codemirror-wrapper .obsidian-mathlive-codemirror-math-field::part(content),
+body.latex-bridge-highlight-important-math .workspace .obsidian-mathlive-codemirror-wrapper .obsidian-mathlive-codemirror-math-field::part(container) {
+  color: var(--latex-bridge-formula-color);
 }
 
 body.latex-bridge-highlight-important-math .latex-bridge-param-token {
-  color: var(--latex-bridge-param-color) !important;
+  color: var(--latex-bridge-param-color);
   background: var(--latex-bridge-param-background);
   border: 1px solid var(--latex-bridge-param-border);
   border-radius: 4px;
@@ -62,7 +62,7 @@ body.latex-bridge-highlight-important-math .latex-bridge-param-token {
 }
 
 body.latex-bridge-highlight-important-math .markdown-source-view.mod-cm6 .latex-bridge-param-token {
-  text-decoration: none !important;
+  text-decoration: none;
 }
 
 .latex-bridge-studio-modal {
@@ -115,14 +115,14 @@ body.latex-bridge-highlight-important-math .markdown-source-view.mod-cm6 .latex-
   color: var(--text-accent);
 }
 
-.latex-bridge-studio-input {
+.latex-bridge-studio-modal textarea.latex-bridge-studio-input {
   width: 100%;
   min-height: 190px;
   resize: vertical;
   border-radius: 6px;
-  font-family: "Cascadia Code", Consolas, var(--font-monospace), monospace !important;
+  font-family: "Cascadia Code", Consolas, var(--font-monospace), monospace;
   font-size: 14px;
-  font-weight: 400 !important;
+  font-weight: 400;
   line-height: 1.55;
   letter-spacing: 0;
 }
@@ -196,19 +196,19 @@ body.latex-bridge-highlight-important-math .markdown-source-view.mod-cm6 .latex-
   min-height: 1.55em;
   padding-left: 10px;
   color: var(--text-faint);
-  font-family: "Cascadia Code", Consolas, var(--font-monospace), monospace !important;
+  font-family: "Cascadia Code", Consolas, var(--font-monospace), monospace;
   font-size: 13px;
   line-height: 1.55;
 }
 
-.latex-bridge-pseudocode-code {
+.latex-bridge-pseudocode .latex-bridge-pseudocode-code {
   display: block;
   min-width: max-content;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   color: var(--text-normal);
   font-family: inherit;
   font-size: inherit;
@@ -237,8 +237,8 @@ body.latex-bridge-highlight-important-math .markdown-source-view.mod-cm6 .latex-
   font-style: italic;
 }
 
-.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin:has(.cm-hmd-codeblock.cm-keyword),
-.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-end:has(.cm-hmd-codeblock.cm-keyword) {
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin .cm-hmd-codeblock.cm-keyword,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-end .cm-hmd-codeblock.cm-keyword {
   color: var(--text-muted);
 }
 

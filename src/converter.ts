@@ -1151,7 +1151,7 @@ function convertEscapedDisplayMath(input: string): string {
   // Some text clipboards drop only the backslash from the closing delimiter.
   // Consume balanced optional arguments (e.g. an indexed root) inside that pair.
   return mapOutsideDisplayMath(complete, text =>
-    text.replace(/(?<!\\)\\\[((?:[^\[\]\r\n]|\[[^\]\r\n]*\])*)\]/g, wrap)
+    text.replace(/(?<!\\)\\\[((?:[^[\]\r\n]|\[[^\]\r\n]*\])*)\]/g, wrap)
   );
 }
 

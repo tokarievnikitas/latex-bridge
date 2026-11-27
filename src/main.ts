@@ -7,6 +7,7 @@ import {
   Plugin,
   PluginSettingTab,
   Setting,
+  type SettingDefinitionItem,
   TAbstractFile,
   TFile
 } from "obsidian";
@@ -72,6 +73,10 @@ function isActiveMarkdownPath(path: string): boolean {
     path.toLowerCase().endsWith(".md") &&
     !path.split("/").some((segment) => segment.startsWith("."))
   );
+}
+
+function isSettingsRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export default class LatexBridgePlugin extends Plugin {
@@ -247,10 +252,17 @@ export default class LatexBridgePlugin extends Plugin {
   }
 
   async loadSettings(): Promise<void> {
-    const savedSettings = await this.loadData();
-    this.settings = { ...DEFAULT_SETTINGS, ...savedSettings };
+    const saved: unknown = await this.loadData();
+    const record = isSettingsRecord(saved) ? saved : {};
+    this.settings = { ...DEFAULT_SETTINGS };
+    for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof LatexBridgeSettings)[]) {
+      const value = record[key];
+      if (key !== "settingsVersion" && typeof value === "boolean") {
+        this.settings[key] = value;
+      }
+    }
 
-    if (!savedSettings || savedSettings.settingsVersion !== CURRENT_SETTINGS_VERSION) {
+    if (record.settingsVersion !== CURRENT_SETTINGS_VERSION) {
       this.settings.settingsVersion = CURRENT_SETTINGS_VERSION;
       this.settings.convertParenthesizedInlineMath = false;
       this.settings.cleanParenthesizedMathText = true;
@@ -609,166 +621,116 @@ export default class LatexBridgePlugin extends Plugin {
   }
 }
 
-class LatexBridgeSettingTab extends PluginSettingTab {
-  plugin: LatexBridgePlugin;
+type ToggleKey = Exclude<keyof LatexBridgeSettings, "settingsVersion">;
 
-  constructor(app: App, plugin: LatexBridgePlugin) {
-    super(app, plugin);
-    this.plugin = plugin;
+const toggleSettings = [
+  {
+    key: "autoConvertPaste",
+    name: "Auto-convert pasted text",
+    desc: "Intercept pasted ChatGPT/Codex text when it contains malformed LaTeX."
+  },
+  {
+    key: "autoConvertVaultOnLoad",
+    name: "Auto-convert entire vault on startup",
+    desc: "Scan Markdown notes immediately when enabled and again on startup. Matching notes are rewritten in place."
+  },
+  {
+    key: "autoConvertChangedFiles",
+    name: "Auto-convert opened and changed notes",
+    desc: "Clean matching Markdown notes when opened, created, renamed, or edited. Changes are saved in place."
+  },
+  {
+    key: "showVaultScanSummary",
+    name: "Show vault scan summary",
+    desc: "Show one notice when the startup scan begins and one notice with the conversion count."
+  },
+  {
+    key: "hideMathLiveWidgetChrome",
+    name: "Hide MathLive widget chrome",
+    desc: "Hide the Sign in, keyboard, and menu controls added by the MathLive plugin around rendered formulas."
+  },
+  {
+    key: "hideRawMathSource",
+    name: "Hide raw LaTeX source",
+    desc: "Hide the orange/raw display-math source in Live Preview while keeping the rendered formula visible."
+  },
+  {
+    key: "highlightImportantMath",
+    name: "Highlight formulas and parameters",
+    desc: "Color rendered formulas and glossary parameter tokens so important math is easier to scan."
+  },
+  {
+    key: "cleanParenthesizedMathText",
+    name: "Clean parenthesized math as text",
+    desc: "Convert text such as (C\\_i) into readable text like (C_i), avoiding one widget per glossary item."
+  },
+  {
+    key: "cleanGlossaryInlineMath",
+    name: "Clean noisy glossary math",
+    desc: "Convert existing bullets such as * ($T_i$): time saved into * (T_i): time saved."
+  },
+  {
+    key: "styleGlossarySymbols",
+    name: "Style glossary symbols",
+    desc: "Render glossary labels as quiet emphasized text, such as (*T_i*): time saved."
+  },
+  {
+    key: "convertParenthesizedInlineMath",
+    name: "Render parenthesized symbols as math",
+    desc: "Convert text such as (C\\_i) into ($C_i$). This is off by default because it can create noisy widgets."
+  },
+  {
+    key: "cleanExistingMathBlocks",
+    name: "Clean existing $ and $$ math",
+    desc: "Normalize escaped underscores and double-escaped LaTeX commands inside existing math."
+  },
+  {
+    key: "notifyOnAutoConvert",
+    name: "Show auto-convert notices",
+    desc: "Show a small notice after automatic paste or changed-note conversion."
+  },
+] as const satisfies readonly { key: ToggleKey; name: string; desc: string }[];
+
+class LatexBridgeSettingTab extends PluginSettingTab {
+  constructor(app: App, private readonly bridge: LatexBridgePlugin) {
+    super(app, bridge);
   }
 
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    return [{
+      type: "group",
+      heading: "Math conversion and display",
+      items: toggleSettings.map(({ key, name, desc }) => ({
+        name, desc, control: { type: "toggle", key }
+      }))
+    }];
+  }
+
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    const item = toggleSettings.find(setting => setting.key === key);
+    if (!item || typeof value !== "boolean") return;
+    this.bridge.settings[item.key] = value;
+    await this.bridge.saveSettings();
+    if (key === "autoConvertVaultOnLoad" && value) {
+      void this.bridge.convertVaultMarkdownFiles();
+    }
+    if (key === "hideMathLiveWidgetChrome" || key === "hideRawMathSource" || key === "highlightImportantMath") {
+      this.bridge.applyBodyClasses();
+    }
+    if (key === "hideRawMathSource" || key === "highlightImportantMath") {
+      this.bridge.refreshOpenEditorDecorations();
+    }
+  }
+
+  // Obsidian before 1.13 renders this tab imperatively.
   display(): void {
-    const { containerEl } = this;
-    containerEl.empty();
-
-    new Setting(containerEl).setName("Math conversion and display").setHeading();
-
-    new Setting(containerEl)
-      .setName("Auto-convert pasted text")
-      .setDesc("Intercept pasted ChatGPT/Codex text when it contains malformed LaTeX.")
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.autoConvertPaste).onChange(async (value) => {
-          this.plugin.settings.autoConvertPaste = value;
-          await this.plugin.saveSettings();
-        })
+    this.containerEl.empty();
+    new Setting(this.containerEl).setName("Math conversion and display").setHeading();
+    for (const { key, name, desc } of toggleSettings) {
+      new Setting(this.containerEl).setName(name).setDesc(desc).addToggle(toggle =>
+        toggle.setValue(this.bridge.settings[key]).onChange(value => this.setControlValue(key, value))
       );
-
-    new Setting(containerEl)
-      .setName("Auto-convert entire vault on startup")
-      .setDesc("Scan Markdown notes immediately when enabled and again on startup. Matching notes are rewritten in place.")
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.autoConvertVaultOnLoad).onChange(async (value) => {
-          this.plugin.settings.autoConvertVaultOnLoad = value;
-          await this.plugin.saveSettings();
-
-          if (value) {
-            void this.plugin.convertVaultMarkdownFiles();
-          }
-        })
-      );
-
-    new Setting(containerEl)
-      .setName("Auto-convert opened and changed notes")
-      .setDesc("Clean matching Markdown notes when opened, created, renamed, or edited. Changes are saved in place.")
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.autoConvertChangedFiles).onChange(async (value) => {
-          this.plugin.settings.autoConvertChangedFiles = value;
-          await this.plugin.saveSettings();
-        })
-      );
-
-    new Setting(containerEl)
-      .setName("Show vault scan summary")
-      .setDesc("Show one notice when the startup scan begins and one notice with the conversion count.")
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.showVaultScanSummary).onChange(async (value) => {
-          this.plugin.settings.showVaultScanSummary = value;
-          await this.plugin.saveSettings();
-        })
-      );
-
-    new Setting(containerEl)
-      .setName("Hide MathLive widget chrome")
-      .setDesc("Hide the Sign in, keyboard, and menu controls added by the MathLive plugin around rendered formulas.")
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.hideMathLiveWidgetChrome).onChange(async (value) => {
-          this.plugin.settings.hideMathLiveWidgetChrome = value;
-          await this.plugin.saveSettings();
-          this.plugin.applyBodyClasses();
-        })
-      );
-
-    new Setting(containerEl)
-      .setName("Hide raw LaTeX source")
-      .setDesc("Hide the orange/raw display-math source in Live Preview while keeping the rendered formula visible.")
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.hideRawMathSource).onChange(async (value) => {
-          this.plugin.settings.hideRawMathSource = value;
-          await this.plugin.saveSettings();
-          this.plugin.applyBodyClasses();
-          this.plugin.refreshOpenEditorDecorations();
-        })
-      );
-
-    new Setting(containerEl)
-      .setName("Highlight formulas and parameters")
-      .setDesc("Color rendered formulas and glossary parameter tokens so important math is easier to scan.")
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.highlightImportantMath).onChange(async (value) => {
-          this.plugin.settings.highlightImportantMath = value;
-          await this.plugin.saveSettings();
-          this.plugin.applyBodyClasses();
-          this.plugin.refreshOpenEditorDecorations();
-        })
-      );
-
-    new Setting(containerEl)
-      .setName("Clean parenthesized math as text")
-      .setDesc("Convert text such as (C\\_i) into readable text like (C_i), avoiding one widget per glossary item.")
-      .addToggle((toggle) =>
-        toggle
-          .setValue(this.plugin.settings.cleanParenthesizedMathText)
-          .onChange(async (value) => {
-            this.plugin.settings.cleanParenthesizedMathText = value;
-            await this.plugin.saveSettings();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName("Clean noisy glossary math")
-      .setDesc("Convert existing bullets such as * ($T_i$): time saved into * (T_i): time saved.")
-      .addToggle((toggle) =>
-        toggle
-          .setValue(this.plugin.settings.cleanGlossaryInlineMath)
-          .onChange(async (value) => {
-            this.plugin.settings.cleanGlossaryInlineMath = value;
-            await this.plugin.saveSettings();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName("Style glossary symbols")
-      .setDesc("Render glossary labels as quiet emphasized text, such as (*T_i*): time saved.")
-      .addToggle((toggle) =>
-        toggle
-          .setValue(this.plugin.settings.styleGlossarySymbols)
-          .onChange(async (value) => {
-            this.plugin.settings.styleGlossarySymbols = value;
-            await this.plugin.saveSettings();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName("Render parenthesized symbols as math")
-      .setDesc("Convert text such as (C\\_i) into ($C_i$). This is off by default because it can create noisy widgets.")
-      .addToggle((toggle) =>
-        toggle
-          .setValue(this.plugin.settings.convertParenthesizedInlineMath)
-          .onChange(async (value) => {
-            this.plugin.settings.convertParenthesizedInlineMath = value;
-            await this.plugin.saveSettings();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName("Clean existing $ and $$ math")
-      .setDesc("Normalize escaped underscores and double-escaped LaTeX commands inside existing math.")
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.cleanExistingMathBlocks).onChange(async (value) => {
-          this.plugin.settings.cleanExistingMathBlocks = value;
-          await this.plugin.saveSettings();
-        })
-      );
-
-    new Setting(containerEl)
-      .setName("Show auto-convert notices")
-      .setDesc("Show a small notice after automatic paste or changed-note conversion.")
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.notifyOnAutoConvert).onChange(async (value) => {
-          this.plugin.settings.notifyOnAutoConvert = value;
-          await this.plugin.saveSettings();
-        })
-      );
+    }
   }
 }
 
@@ -968,7 +930,7 @@ function highlightRenderedParameterTokens(root: HTMLElement): void {
 
 function replaceParameterTokensInTextNode(textNode: Text): void {
   const text = textNode.nodeValue ?? "";
-  const fragment = document.createDocumentFragment();
+  const fragment = createFragment();
   let cursor = 0;
   PARAMETER_TOKEN_REGEX.lastIndex = 0;
   let match = PARAMETER_TOKEN_REGEX.exec(text);
@@ -978,10 +940,7 @@ function replaceParameterTokensInTextNode(textNode: Text): void {
       fragment.append(document.createTextNode(text.slice(cursor, match.index)));
     }
 
-    const token = document.createElement("span");
-    token.className = "latex-bridge-param-token";
-    token.textContent = match[0];
-    fragment.append(token);
+    fragment.createSpan({ cls: "latex-bridge-param-token", text: match[0] });
     cursor = match.index + match[0].length;
     match = PARAMETER_TOKEN_REGEX.exec(text);
   }
