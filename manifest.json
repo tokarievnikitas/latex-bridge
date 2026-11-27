@@ -1,0 +1,9 @@
+{
+  "id": "latex-bridge",
+  "name": "LaTeX Bridge",
+  "version": "0.1.21",
+  "minAppVersion": "1.5.0",
+  "description": "Clean up pasted LaTeX, edit formulas with a live preview, and write readable pseudocode.",
+  "author": "tokarievnikitas",
+  "isDesktopOnly": false
+}

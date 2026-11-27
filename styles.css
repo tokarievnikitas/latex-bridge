@@ -1,0 +1,257 @@
+body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-widget-menu,
+body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-widget-menu-group,
+body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-widget-menu-button,
+body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-widget-account-link,
+body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-widget-overflow-menu {
+  display: none !important;
+}
+
+body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-codemirror-wrapper {
+  gap: 0 !important;
+  margin-block: 0.15rem !important;
+}
+
+body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-codemirror-wrapper.inline {
+  margin: 0 0.1rem !important;
+  vertical-align: baseline !important;
+}
+
+body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-codemirror-wrapper math-field {
+  border: 0 !important;
+  background: transparent !important;
+  min-width: 0 !important;
+  box-shadow: none !important;
+}
+
+body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-codemirror-wrapper.inline math-field {
+  min-width: 0 !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-codemirror-wrapper math-field::part(virtual-keyboard-toggle),
+body.latex-bridge-hide-mathlive-chrome .obsidian-mathlive-codemirror-wrapper math-field::part(menu-toggle) {
+  display: none !important;
+}
+
+body.latex-bridge-highlight-important-math {
+  --latex-bridge-formula-color: #9be7ff;
+  --latex-bridge-param-color: #ffd166;
+  --latex-bridge-param-background: rgba(255, 209, 102, 0.14);
+  --latex-bridge-param-border: rgba(255, 209, 102, 0.34);
+}
+
+body.latex-bridge-highlight-important-math .obsidian-mathlive-codemirror-wrapper math-field,
+body.latex-bridge-highlight-important-math .markdown-rendered mjx-container,
+body.latex-bridge-highlight-important-math .markdown-source-view.mod-cm6 mjx-container {
+  color: var(--latex-bridge-formula-color) !important;
+}
+
+body.latex-bridge-highlight-important-math .obsidian-mathlive-codemirror-wrapper math-field::part(content),
+body.latex-bridge-highlight-important-math .obsidian-mathlive-codemirror-wrapper math-field::part(container) {
+  color: var(--latex-bridge-formula-color) !important;
+}
+
+body.latex-bridge-highlight-important-math .latex-bridge-param-token {
+  color: var(--latex-bridge-param-color) !important;
+  background: var(--latex-bridge-param-background);
+  border: 1px solid var(--latex-bridge-param-border);
+  border-radius: 4px;
+  padding: 0 0.18em;
+  font-weight: 650;
+}
+
+body.latex-bridge-highlight-important-math .markdown-source-view.mod-cm6 .latex-bridge-param-token {
+  text-decoration: none !important;
+}
+
+.latex-bridge-studio-modal {
+  width: min(760px, calc(100vw - 32px));
+}
+
+.latex-bridge-studio-modal .modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: min(760px, calc(100vh - 100px));
+  overflow-y: auto;
+}
+
+.latex-bridge-studio-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.latex-bridge-studio-label {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-weight: 600;
+}
+
+.latex-bridge-snippet-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+
+.latex-bridge-snippet-button {
+  width: 100%;
+  min-width: 44px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.latex-bridge-snippet-button:hover {
+  border-color: var(--interactive-accent);
+  color: var(--text-accent);
+}
+
+.latex-bridge-studio-input {
+  width: 100%;
+  min-height: 190px;
+  resize: vertical;
+  border-radius: 6px;
+  font-family: "Cascadia Code", Consolas, var(--font-monospace), monospace !important;
+  font-size: 14px;
+  font-weight: 400 !important;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+.latex-bridge-formula-studio-preview {
+  display: grid;
+  place-items: center;
+  min-height: 112px;
+  overflow-x: auto;
+  padding: 18px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary-alt);
+  color: var(--latex-bridge-formula-color, var(--text-normal));
+}
+
+.latex-bridge-preview-empty,
+.latex-bridge-preview-error {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.latex-bridge-preview-error {
+  color: var(--text-error);
+}
+
+.latex-bridge-studio-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.latex-bridge-pseudocode,
+.latex-bridge-pseudocode-preview {
+  --latex-bridge-pseudo-keyword: #5ed7c6;
+  --latex-bridge-pseudo-string: #f6c177;
+  --latex-bridge-pseudo-number: #9ccfd8;
+  --latex-bridge-pseudo-operator: #eb6f92;
+  --latex-bridge-pseudo-comment: #8b95a7;
+}
+
+.latex-bridge-pseudocode {
+  overflow-x: auto;
+  margin: 0.8rem 0;
+  border-left: 3px solid var(--interactive-accent);
+  background: var(--background-secondary);
+}
+
+.latex-bridge-pseudocode-preview {
+  min-height: 150px;
+  max-height: 280px;
+  overflow: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary-alt);
+}
+
+.latex-bridge-pseudocode-preview .latex-bridge-pseudocode {
+  margin: 0;
+  border-left: 0;
+  background: transparent;
+}
+
+.latex-bridge-pseudocode-lines {
+  margin: 0;
+  padding: 14px 18px 14px 3.6rem;
+  counter-reset: item;
+}
+
+.latex-bridge-pseudocode-lines li {
+  min-height: 1.55em;
+  padding-left: 10px;
+  color: var(--text-faint);
+  font-family: "Cascadia Code", Consolas, var(--font-monospace), monospace !important;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.latex-bridge-pseudocode-code {
+  display: block;
+  min-width: max-content;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-normal);
+  font-family: inherit;
+  font-size: inherit;
+  white-space: pre;
+}
+
+.latex-bridge-pseudo-keyword {
+  color: var(--latex-bridge-pseudo-keyword);
+  font-weight: 700;
+}
+
+.latex-bridge-pseudo-string {
+  color: var(--latex-bridge-pseudo-string);
+}
+
+.latex-bridge-pseudo-number {
+  color: var(--latex-bridge-pseudo-number);
+}
+
+.latex-bridge-pseudo-operator {
+  color: var(--latex-bridge-pseudo-operator);
+}
+
+.latex-bridge-pseudo-comment {
+  color: var(--latex-bridge-pseudo-comment);
+  font-style: italic;
+}
+
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin:has(.cm-hmd-codeblock.cm-keyword),
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-end:has(.cm-hmd-codeblock.cm-keyword) {
+  color: var(--text-muted);
+}
+
+@media (max-width: 600px) {
+  .latex-bridge-studio-modal {
+    width: calc(100vw - 16px);
+  }
+
+  .latex-bridge-studio-modal .modal-content {
+    max-height: calc(100vh - 70px);
+  }
+
+  .latex-bridge-snippet-toolbar {
+    grid-template-columns: repeat(4, minmax(44px, 1fr));
+  }
+}

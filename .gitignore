@@ -1,0 +1,9 @@
+node_modules/
+/main.js
+/dist/
+/coverage/
+.obsidian/
+.env
+.env.*
+*.log
+*.zip

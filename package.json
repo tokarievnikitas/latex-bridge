@@ -1,0 +1,30 @@
+{
+  "name": "obsidian-latex-bridge",
+  "version": "0.1.21",
+  "description": "Obsidian plugin for converting, creating, and editing LaTeX and readable pseudocode.",
+  "main": "main.js",
+  "scripts": {
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "obsidian",
+    "latex",
+    "chatgpt",
+    "codex",
+    "math"
+  ],
+  "author": "tokarievnikitas",
+  "license": "MIT",
+  "devDependencies": {
+    "@codemirror/view": "^6.33.0",
+    "@types/node": "^20.14.10",
+    "builtin-modules": "^3.3.0",
+    "esbuild": "^0.28.1",
+    "obsidian": "^1.13.1",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
+  },
+  "private": true
+}
